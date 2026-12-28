@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Keystroke — Typewriter typing test</title>
+    <meta
+      name="description"
+      content="Test your speed and accuracy on a working 3D typewriter. Practice with timed tests, word lists, quotes, or your own text."
+    />
+    <meta name="theme-color" content="#f8f6f1" />
+    <link rel="icon" href="/mark.svg" />
+    <link rel="stylesheet" href="/src/style.css" />
+    <link rel="stylesheet" href="/src/desk.css" />
+    <script>
+      try {
+        document.documentElement.dataset.theme = localStorage.getItem('ks-theme') || 'light'
+      } catch {}
+    </script>
+  </head>
+  <body>
+    <header>
+      <a class="brand" href="./" aria-label="Keystroke home"><img src="/mark.svg" alt="" />Keystroke</a>
+      <div class="tools">
+        <button id="history" aria-label="Test history" data-tip="History">
+          <i data-icon="ChartNoAxesColumn"></i>
+        </button>
+        <span class="divider"></span>
+        <button id="sound" aria-label="Typing sounds"></button>
+        <button id="theme" aria-label="Switch theme"></button>
+        <button id="settings" aria-label="Settings" data-tip="Settings">
+          <i data-icon="Settings"></i>
+        </button>
+      </div>
+    </header>
+    <main>
+      <nav aria-label="Test options" id="options">
+        <div class="modes">
+          <button data-mode="time"><i data-icon="Clock3"></i>Time</button>
+          <button data-mode="words"><i data-icon="CaseLower"></i>Words</button>
+          <button data-mode="quote"><i data-icon="Quote"></i>Quote</button>
+          <button data-mode="custom"><i data-icon="PencilLine"></i>Custom</button>
+        </div>
+        <span class="divider"></span>
+        <div id="lengths"></div>
+        <div id="modifiers">
+          <span class="divider"></span>
+          <button id="punctuation" data-tip="Punctuation" aria-label="Punctuation">
+            <i data-icon="AtSign"></i>
+          </button>
+          <button id="numbers" data-tip="Numbers" aria-label="Numbers"><i data-icon="Hash"></i></button>
+        </div>
+      </nav>
+      <section class="practice" aria-label="Typing test">
+        <div class="light-field" aria-hidden="true"><div class="beam"></div></div>
+        <div class="testhead">
+          <div class="stats">
+            <button class="remaining" aria-label="Pause test" disabled>
+              <i data-icon="Timer"></i><i data-icon="Pause"></i><span id="progress">30s</span>
+            </button>
+            <span class="divider"></span>
+            <div class="metric"><b id="wpm">0</b> wpm</div>
+            <div class="metric"><b id="accuracy">100%</b> acc</div>
+          </div>
+          <div class="actions">
+            <button
+              id="language"
+              aria-label="Select language"
+              aria-haspopup="menu"
+              aria-expanded="false"
+            >
+              <i data-icon="Globe"></i><span>English</span><i data-icon="ChevronDown"></i>
+            </button>
+            <div id="languages" role="menu" hidden></div>
+            <span class="divider"></span>
+            <button id="restart" data-tip="Restart test" aria-label="Restart test">
+              <i data-icon="RotateCcw"></i>
+            </button>
+          </div>
+        </div>
+        <div id="typing">
+          <div id="prompt" aria-hidden="true"></div>
+          <input
+            id="entry"
+            aria-label="Type the displayed words"
+            aria-describedby="accessible"
+            type="text"
+            spellcheck="false"
+            autocomplete="off"
+            autocorrect="off"
+            autocapitalize="off"
+            inputmode="text"
+            enterkeyhint="next"
+          />
+          <span id="accessible" class="sr"></span>
+        </div>
+        <div id="notice" aria-live="polite"></div>
+      </section>
+      <section id="results" hidden aria-label="Test results"></section>
+      <div id="machine" aria-hidden="true"></div>
+      <section id="lamps" aria-label="Reading light">
+        <label for="intensity"
+          >Intensity <output for="intensity"></output>
+          <input id="intensity" aria-label="Intensity" type="range" min="0" max="100" value="72" />
+        </label>
+        <label for="spread"
+          >Spread <output for="spread"></output>
+          <input id="spread" aria-label="Spread" type="range" min="50" max="158" value="116" />
+        </label>
+        <label for="warmth"
+          >Warmth <output for="warmth"></output>
+          <input id="warmth" aria-label="Warmth" type="range" min="0" max="100" value="48" />
+        </label>
+        <button id="lamp-toggle" aria-label="Reading light" data-tip="Turn light off">
+          <i data-icon="Sun"></i>
+        </button>
+      </section>
+    </main>
+    <dialog aria-labelledby="dialog-title"><section id="panel"></section></dialog>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

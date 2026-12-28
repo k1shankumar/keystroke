@@ -1,0 +1,29 @@
+{
+  "name": "keystroke",
+  "version": "1.0.0",
+  "description": "A Three.js typewriter with a Blood WebAssembly typing engine",
+  "scripts": {
+    "test": "cd engine && blood test && blood check && blood lint",
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "wasm": "sh scripts/blood.sh",
+    "e2e": "playwright test",
+    "verify": "npm test && npm run wasm && npm run build && npm run e2e"
+  },
+  "type": "module",
+  "dependencies": {
+    "@fontsource-variable/dm-sans": "^6.0.0",
+    "@fontsource-variable/source-serif-4": "^6.0.1",
+    "@fontsource/ibm-plex-mono": "^6.0.1",
+    "lucide": "^1.96.0",
+    "three": "^0.188.0"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.1",
+    "@types/three": "^0.188.0",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.6"
+  },
+  "private": true
+}

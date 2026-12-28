@@ -1,0 +1,123 @@
+namespace engine
+
+// Each slot in the rendered prefix is a correct, wrong, missed, or extra character.
+// Replaying the two code-point buffers also makes corrections across words reversible.
+priv const RIGHT: u32 = 1
+priv const WRONG: u32 = 2
+priv const MISSED: u32 = 3
+priv const EXTRA: u32 = 4
+
+/// Output header: prompt cursor, correct, incorrect, missed, extra, completed words,
+/// credited letters, consecutive extras. The rest is the mark for each visible slot.
+@export("measure")
+pub fn measure(prompt: [u32], typed: [u32], mut output: [u32]) -> u32 {
+    assert output.len() >= prompt.len() + typed.len() + 8
+    for i in 0..8 {
+        output[i] = 0
+    }
+    let pos: u64 = 0
+    let end: u64 = 8
+    let word_credit: u32 = 0
+    let clean = true
+    for key in typed {
+        if pos == prompt.len() { break }
+        if key == ' ' {
+            while pos < prompt.len() && prompt[pos] != ' ' {
+                output[end] = MISSED
+                output[3] += 1
+                pos += 1
+                end += 1
+                clean = false
+            }
+            if pos == prompt.len() { break }
+            output[end] = RIGHT
+            output[1] += 1
+            output[5] += 1
+            if clean { output[6] += word_credit + 1 }
+            clean = true
+            word_credit = 0
+            output[7] = 0
+            pos += 1
+        } else if prompt[pos] == ' ' {
+            output[end] = EXTRA
+            output[4] += 1
+            output[7] += 1
+            clean = false
+        } else {
+            if prompt[pos] == key {
+                output[end] = RIGHT
+                output[1] += 1
+                word_credit += 1
+            } else {
+                output[end] = WRONG
+                output[2] += 1
+                clean = false
+            }
+            pos += 1
+        }
+        end += 1
+    }
+    if clean { output[6] += word_credit }
+    output[0] = pos.to_u32()
+    (end - 8).to_u32()
+}
+
+@export("erase")
+pub fn erase(typed: [u32], word: bool) -> u32 {
+    let n = typed.len()
+    if n > 0 { n -= 1 }
+    if word {
+        while n > 0 && typed[n - 1] != ' ' { n -= 1 }
+    }
+    n.to_u32()
+}
+
+@export("speed")
+pub fn speed(chars: u32, elapsed_ms: u32) -> u32 {
+    if elapsed_ms == 0 { return 0 }
+    let ms = elapsed_ms.to_u64()
+    ((chars.to_u64() * 12000 + ms / 2) / ms).to_u32()
+}
+
+@export("accuracy")
+pub fn accuracy(hits: u32, attempts: u32) -> u32 {
+    if attempts == 0 { return 100 }
+    ((hits.to_u64() * 100 + attempts.to_u64() / 2) / attempts.to_u64()).to_u32()
+}
+
+test "early space marks omissions and realigns the next word" {
+    let marks: [u32; 24] = [0; 24]
+    let count = measure(['a', 'b', ' ', 'c'], ['a', ' ', 'c'], mut marks)
+    assert count == 4 && marks[0] == 4
+    assert marks[3] == 1 && marks[5] == 1 && marks[6] == 1
+    assert marks[9] == MISSED && marks[11] == RIGHT
+}
+
+test "extra keys do not consume the next word" {
+    let marks: [u32; 24] = [0; 24]
+    let count = measure(['a', ' ', 'b'], ['a', 'x', 'y', ' ', 'b'], mut marks)
+    assert count == 5 && marks[4] == 2 && marks[1] == 3
+    assert marks[9] == EXTRA && marks[10] == EXTRA && marks[12] == RIGHT
+}
+
+test "error invalidates credit for the word until corrected" {
+    let marks: [u32; 24] = [0; 24]
+    let _ = measure(['a', 'b'], ['a', 'c'], mut marks)
+    assert marks[6] == 0 && marks[2] == 1
+    let _ = measure(['a', 'b'], ['a', 'b'], mut marks)
+    assert marks[6] == 2 && marks[2] == 0
+}
+
+test "backspace and word erase respect boundaries" {
+    assert erase([], false) == 0
+    assert erase(['a', ' ', 'b', 'c'], true) == 2
+    assert erase(['a', ' '], true) == 0
+    assert erase(['a', 'b'], false) == 1
+}
+
+test "statistics round and handle idle time" {
+    assert speed(200, 30000) == 80
+    assert speed(0, 0) == 0
+    assert accuracy(0, 0) == 100
+    assert accuracy(2, 3) == 67
+}
